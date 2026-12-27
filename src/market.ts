@@ -19,7 +19,9 @@ function candle(open: unknown, close: unknown, confirmed = true) {
 	return {
 		open: Number(open),
 		close:
-			typeof close === "string" || typeof close === "number"
+			(typeof close === "string" &&
+				/^\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(close)) ||
+			typeof close === "number"
 				? Number(close)
 				: NaN,
 		confirmed,
@@ -45,11 +47,12 @@ async function request(
 			);
 		}
 		case "kucoin": {
-			const { data } = await new Kucoin(transport).getKlines({
+			const { code, data } = await new Kucoin(transport).getKlines({
 				symbol,
 				type: "1hour",
 				startAt,
 			});
+			if (code !== "200000") throw Error();
 			return data.map((r) => candle(Number(r[0]) * 1000, r[2]));
 		}
 		case "coinbase": {
@@ -74,21 +77,23 @@ async function request(
 			return rows.map((r) => candle(r.t, r.c, r.T == null || r.T < now));
 		}
 		case "kraken": {
-			const { result } = await new Kraken(transport).getCandles({
+			const { error, result } = await new Kraken(transport).getCandles({
 				pair: symbol,
 				interval: 60,
 				since: startAt,
 			});
+			if (error.length) throw Error();
 			const rows = Object.values(result).find((v) => Array.isArray(v));
 			if (!rows) throw Error();
 			return rows.map((r) => candle(r[0] * 1000, r[4]));
 		}
 		case "htx": {
-			const { data } = await new Htx(transport).getKlines({
+			const { status, data } = await new Htx(transport).getKlines({
 				symbol,
 				period: "60min",
 				size: limit,
 			});
+			if (status !== "ok") throw Error();
 			return data.map((r) => candle(r.id * 1000, r.close));
 		}
 		case "binance": {
@@ -96,7 +101,9 @@ async function request(
 				...transport,
 				disableTimeSync: true,
 			}).getKlines({ symbol, interval: "1h", limit });
-			return rows.map((r) => candle(r[0], r[4]));
+			return rows.map((r) =>
+				candle(r[0], r[4], r[6] == null || Number(r[6]) < now),
+			);
 		}
 		case "bybit": {
 			const { retCode, result } = await new Bybit(transport).getKline({
@@ -117,11 +124,12 @@ async function request(
 			return rows.map((r) => candle(r[0], r[4], r[8] === "1"));
 		}
 		case "bitget": {
-			const { data } = await new Bitget(transport).getSpotCandles({
+			const { code, data } = await new Bitget(transport).getSpotCandles({
 				symbol,
 				granularity: "1h",
 				limit: String(limit),
 			});
+			if (code !== "00000") throw Error();
 			return data.map((r) => candle(r[0], r[4]));
 		}
 	}

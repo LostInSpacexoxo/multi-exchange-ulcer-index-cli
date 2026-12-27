@@ -120,3 +120,27 @@ test("failures are isolated and safe, stale, gapped and unconfirmed data fail cl
 		false,
 	);
 });
+
+test("reject conflicting, malformed and explicitly unfinished candles", async (t) => {
+	mockTransport(t, ({ url }) => {
+		if (url.pathname.endsWith("klines"))
+			return tuple.map((row) => [...row.slice(0, 6), time + hour]);
+		if (url.pathname.endsWith("candlesticks"))
+			return seconds.map((row) => [...row.slice(0, 7), "false"]);
+		if (url.pathname.includes("v1/market/candles"))
+			return {
+				code: "200000",
+				data: [...seconds, [String(time / 1000 - 3600), 0, "150"]],
+			};
+		return {
+			code: "00000",
+			data: tuple.map((row) => [...row.slice(0, 4), "0xb0"]),
+		};
+	});
+	const rows = await scan({
+		period: 2,
+		now: time,
+		venues: ["gateio", "binance", "bitget", "kucoin"],
+	});
+	for (const row of rows) assert.equal(row.ok, false);
+});
