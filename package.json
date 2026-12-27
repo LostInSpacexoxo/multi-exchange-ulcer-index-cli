@@ -1,1 +1,50 @@
-{"name":"multi-exchange-ulcer-index-cli","version":"0.1.0","type":"module","license":"MIT","dependencies":{"@siebly/htx-api":"1.2.1","@siebly/hyperliquid-api":"1.2.0","@siebly/kraken-api":"1.3.1","binance":"3.9.0","bitget-api":"3.4.1","bybit-api":"4.10.2","coinbase-api":"1.6.0","decimal.js":"10.6.0","gateio-api":"1.9.0","kucoin-api":"2.8.1","okx-api":"3.4.0"},"devDependencies":{"@biomejs/biome":"2.6.12","@types/node":"22.20.8","nock":"15.0.7","typescript":"5.9.3"},"description":"Closed-candle Ulcer Index scans and guarded limit orders on ten exchanges","engines":{"node":">=22.20"},"bin":{"ulcer":"dist/cli.js"},"types":"./dist/index.d.ts","exports":{"types":"./dist/index.d.ts","import":"./dist/index.js"},"files":["dist"],"scripts":{"typecheck":"tsc --noEmit","build":"tsc","lint":"biome check src tests scripts","pretest":"npm run build","test":"node --test tests/*.test.mjs","test:live":"npm run build && node scripts/live.mjs","verify:package":"node scripts/verify.mjs","prepare":"npm run build"}}
+{
+  "name": "multi-exchange-ulcer-index-cli",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "@siebly/htx-api": "1.2.1",
+    "@siebly/hyperliquid-api": "1.2.0",
+    "@siebly/kraken-api": "1.3.1",
+    "binance": "3.9.0",
+    "bitget-api": "3.4.1",
+    "bybit-api": "4.10.2",
+    "coinbase-api": "1.6.0",
+    "decimal.js": "10.6.0",
+    "gateio-api": "1.9.0",
+    "kucoin-api": "2.8.1",
+    "okx-api": "3.4.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "22.20.8",
+    "nock": "15.0.7",
+    "typescript": "5.9.3"
+  },
+  "description": "Closed-candle Ulcer Index scans and guarded limit orders on ten exchanges",
+  "engines": {
+    "node": ">=22.20"
+  },
+  "bin": {
+    "ulcer": "dist/cli.js"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "types": "./dist/index.d.ts",
+    "import": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "lint": "biome check src tests scripts",
+    "pretest": "npm run build",
+    "test": "node --test tests/*.test.mjs",
+    "test:live": "npm run build && node scripts/live.mjs",
+    "verify:package": "node scripts/verify.mjs",
+    "prepare": "npm run build"
+  }
+}

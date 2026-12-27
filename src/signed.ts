@@ -11,8 +11,8 @@ import {
 	Kucoin,
 	Okx,
 	transport,
-	type Venue,
 } from "./sdk.js";
+import type { Venue } from "./venues.js";
 
 function env(name: string) {
 	const value = process.env[name];

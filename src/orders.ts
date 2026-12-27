@@ -3,8 +3,8 @@ import { access, mkdir, unlink, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { Decimal } from "decimal.js";
-import { market, type Venue } from "./sdk.js";
 import { credentials, submit } from "./signed.js";
+import { market, type Venue } from "./venues.js";
 
 export interface LimitOrder {
 	venue: Venue;

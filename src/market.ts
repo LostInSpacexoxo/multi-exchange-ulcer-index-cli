@@ -9,12 +9,10 @@ import {
 	Hyperliquid,
 	Kraken,
 	Kucoin,
-	market,
 	Okx,
 	transport,
-	type Venue,
-	venues,
 } from "./sdk.js";
+import { market, type Venue, venues } from "./venues.js";
 
 const hour = 3600000;
 function candle(open: unknown, close: unknown, confirmed = true) {

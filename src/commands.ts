@@ -1,7 +1,7 @@
 import { parseArgs } from "node:util";
 import { type ScanRow, scan } from "./market.js";
 import { execute } from "./orders.js";
-import { type Venue, venues } from "./sdk.js";
+import { type Venue, venues } from "./venues.js";
 
 const disclosure =
 	"Hyperliquid perpetuals: the SDK attempts the SIEBLY referral on orders and cancels. Approved orders include a 0.1% builder fee. A main-wallet key may automatically approve it. Use an API wallet.";
