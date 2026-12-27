@@ -8,8 +8,8 @@ export function ulcerIndex(closes: readonly number[], period = 14) {
 	validatePeriod(period);
 	if (closes.length < 2 * period - 1)
 		throw new RangeError("Need at least 2N-1 closes");
-	if (closes.some((x) => !Number.isFinite(x) || x <= 0))
-		throw new RangeError("Invalid close");
+	for (const x of closes)
+		if (!Number.isFinite(x) || x <= 0) throw new RangeError("Invalid close");
 	let squares = 0,
 		drawdown = 0,
 		worstDrawdown = 0;

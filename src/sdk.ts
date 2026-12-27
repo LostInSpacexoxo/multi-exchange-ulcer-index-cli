@@ -39,19 +39,19 @@ export function market(venue: Venue, asset: string) {
 		throw new Error("Use an uppercase base asset such as BTC");
 	switch (venue) {
 		case "gateio":
-			return asset + "_USDT";
+			return `${asset}_USDT`;
 		case "kucoin":
 		case "okx":
-			return asset + "-USDT";
+			return `${asset}-USDT`;
 		case "coinbase":
-			return asset + "-USD";
+			return `${asset}-USD`;
 		case "hyperliquid":
 			return asset;
 		case "kraken":
-			return (asset === "BTC" ? "XBT" : asset) + "USD";
+			return `${asset === "BTC" ? "XBT" : asset}USD`;
 		case "htx":
-			return asset.toLowerCase() + "usdt";
+			return `${asset.toLowerCase()}usdt`;
 		default:
-			return asset + "USDT";
+			return `${asset}USDT`;
 	}
 }
