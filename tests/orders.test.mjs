@@ -152,6 +152,26 @@ for (const venue of venues)
 		const { headers, body, url } = requests.find(
 			(r) => r.body.action?.type !== "setReferrer",
 		);
+		const fields = body.order_configuration?.limit_limit_gtc ??
+			body.action?.orders?.[0] ?? {
+				...Object.fromEntries(url.searchParams),
+				...body,
+			};
+		assert.equal(
+			fields.price ?? fields.limit_price ?? fields.p ?? fields.px,
+			order.price,
+		);
+		assert.equal(
+			fields.size ??
+				fields.base_size ??
+				fields.s ??
+				fields.volume ??
+				fields.amount ??
+				fields.quantity ??
+				fields.qty ??
+				fields.sz,
+			order.size,
+		);
 		switch (venue) {
 			case "gateio":
 				assert.equal(headers["x-gate-channel-id"], "gateapinode");
@@ -167,7 +187,10 @@ for (const venue of venues)
 				break;
 			case "hyperliquid":
 				assert.equal(body.action.builder.f, 100);
-				assert.match(body.action.builder.b, /^0x[0-9a-f]{40}$/);
+				assert.equal(
+					body.action.builder.b,
+					"0x72f1ad41b790228c4bc4c08eb1e007bf6e4448c2",
+				);
 				assert.ok(body.signature);
 				assert.ok(requests.some((r) => r.body.action.code === "SIEBLY"));
 				break;
@@ -176,6 +199,7 @@ for (const venue of venues)
 				assert.ok(headers["api-sign"]);
 				break;
 			case "htx":
+				assert.equal(body.channel_code, "AA8568bd0c");
 				assert.match(body["client-order-id"], /^AA8568bd0c/);
 				assert.ok(url.searchParams.has("Signature"));
 				break;
@@ -216,9 +240,44 @@ for (const venue of venues)
 		await assert.rejects(execute(cancel, options), /record/);
 		process.env[key] = previous;
 		assert.equal((await execute(cancel, options)).orderId, "123");
-		assert.equal(
-			requests.filter((r) => r.body.action?.type !== "setReferrer").length,
-			2,
+		const actions = requests.filter(
+			(r) => r.body.action?.type !== "setReferrer",
 		);
+		assert.equal(actions.length, 2);
+		const { body: payload, url: target } = actions[1];
+		const id =
+			payload.action?.cancels?.[0]?.o ??
+			payload.order_ids?.[0] ??
+			payload.txid ??
+			payload.orderId ??
+			payload.ordId ??
+			target.searchParams.get("orderId") ??
+			target.pathname.split("/orders/")[1]?.split("/")[0];
+		assert.equal(String(id), cancel.orderId);
 		await assert.rejects(execute(cancel, options), /record/);
 	});
+
+test("Hyperliquid API wallet preserves referral without attaching an unapproved builder", async (t) => {
+	sandbox(t, "hyperliquid");
+	const actions = [];
+	t.mock.method(console, "warn", () => {});
+	mockTransport(t, ({ body }) => {
+		if (metadata[body.type]) return metadata[body.type];
+		if (body.type === "maxBuilderFee") return 0;
+		actions.push(body.action);
+		return {
+			status: "ok",
+			response: {
+				type: body.action.type,
+				data: { statuses: [{ resting: { oid: 321 } }] },
+			},
+		};
+	});
+	const result = await execute(
+		{ ...order, venue: "hyperliquid" },
+		{ live: true, confirm: "PLACE" },
+	);
+	assert.equal(result.orderId, "321");
+	assert.deepEqual(actions.map((a) => a.type).sort(), ["order", "setReferrer"]);
+	assert.equal(actions.find((a) => a.type === "order").builder, undefined);
+});

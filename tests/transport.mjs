@@ -8,6 +8,9 @@ export function mockTransport(t, handle) {
 	nock.disableNetConnect();
 	t.after(() => nock.enableNetConnect());
 	t.mock.method(globalThis, "fetch", async (input, init) => {
+		const request = new Request(input, init);
+		if (request.url.startsWith("http:") || request.redirect !== "error")
+			throw Error("Unsafe request");
 		const body = init.body?.startsWith("{")
 			? JSON.parse(init.body)
 			: Object.fromEntries(new URLSearchParams(init.body));
